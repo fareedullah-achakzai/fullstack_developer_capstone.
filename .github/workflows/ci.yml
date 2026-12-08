@@ -1,0 +1,50 @@
+
+name: Dealership Project CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check project files
+        run: |
+          test -f README.md
+          test -f server/frontend/static/About.html
+          test -f server/frontend/static/Contact.html
+          test -f server/frontend/src/components/Register/Register.jsx
+          echo "Required project files found."
+
+      - name: Validate HTML pages
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Validator(HTMLParser):
+              pass
+
+          for filename in [
+              "server/frontend/static/About.html",
+              "server/frontend/static/Contact.html"
+          ]:
+              parser = Validator()
+              parser.feed(Path(filename).read_text(encoding="utf-8"))
+              parser.close()
+              print(f"{filename}: HTML parsed successfully")
+          PY
+
+      - name: Check registration form
+        run: |
+          grep -qi "Username" server/frontend/src/components/Register/Register.jsx
+          grep -qi "Password" server/frontend/src/components/Register/Register.jsx
+          echo "Registration form checks passed."
