@@ -3,11 +3,132 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>About</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Car Dealership</title>
+
+    <!-- CSS stylesheet links -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            color: #333;
+        }
+        .hero {
+            background: #17365d;
+            color: white;
+            padding: 45px 20px;
+            text-align: center;
+        }
+        .team-card {
+            background: white;
+            border-radius: 10px;
+            padding: 22px;
+            height: 100%;
+            box-shadow: 0 3px 12px rgba(0,0,0,.10);
+            text-align: center;
+        }
+        .team-card img {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 15px;
+        }
+        .team-card h4 {
+            color: #17365d;
+        }
+        footer {
+            background: #17365d;
+            color: white;
+            text-align: center;
+            padding: 18px;
+            margin-top: 40px;
+        }
+    </style>
 </head>
+
 <body>
-    <h1>About Our Dealership</h1>
-    <p>This application allows users to explore dealerships and share their reviews and experiences.</p>
+
+<nav class="navbar navbar-expand-lg navbar-dark"
+     style="background:#102943;">
+    <div class="container">
+        <a class="navbar-brand" href="/">Car Dealership</a>
+        <div>
+            <a class="text-white mx-2" href="/">Home</a>
+            <a class="text-white mx-2" href="About.html">About Us</a>
+            <a class="text-white mx-2" href="Contact.html">Contact Us</a>
+        </div>
+    </div>
+</nav>
+
+<header class="hero">
+    <h1>About Us</h1>
+    <p>Your trusted platform for discovering car dealerships and customer reviews.</p>
+</header>
+
+<main class="container my-5">
+    <section class="mb-5">
+        <h2 class="text-center mb-3">Who We Are</h2>
+        <p class="text-center">
+            Car Dealership is a platform designed to help customers explore
+            dealerships, discover vehicle information, and read reviews from
+            other customers. Our goal is to make the process of finding a
+            reliable dealership simple and convenient.
+        </p>
+    </section>
+
+    <section>
+        <h2 class="text-center mb-4">Meet Our Team</h2>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="team-card">
+                    <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300"
+                         alt="Team member">
+                    <h4>Alex Johnson</h4>
+                    <h6>Project Manager</h6>
+                    <p>Coordinates project activities and ensures the platform meets customer needs.</p>
+                    <p><i class="fa fa-envelope"></i> alex.johnson@example.com</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="team-card">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300"
+                         alt="Team member">
+                    <h4>Sarah Williams</h4>
+                    <h6>Frontend Developer</h6>
+                    <p>Works on the website design and creates a user-friendly experience.</p>
+                    <p><i class="fa fa-envelope"></i> sarah.williams@example.com</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="team-card">
+                    <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=300"
+                         alt="Team member">
+                    <h4>Michael Brown</h4>
+                    <h6>Backend Developer</h6>
+                    <p>Develops application features and manages backend services and data.</p>
+                    <p><i class="fa fa-envelope"></i> michael.brown@example.com</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+</main>
+
+<footer>
+    <p class="mb-0">Car Dealership Platform | About Us</p>
+</footer>
+
 </body>
 </html>
+
 
