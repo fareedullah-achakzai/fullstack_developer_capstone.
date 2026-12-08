@@ -1,39 +1,32 @@
 
-# Dealership Review Application
+# Full Stack Dealership Application
 
-## Project Description
-The Dealership Review Application allows users to explore car dealerships and share their experiences through reviews.
+## Project Overview
 
-## Project Features
+This project is a full-stack dealership application developed as part of the IBM Full Stack Software Developer Capstone Project.
+
+The application allows users to:
 - View available car dealerships.
-- Search for dealerships.
+- Search dealerships by state.
 - View dealership details.
 - Read customer reviews.
-- Register a new user account.
+- Register and log in.
+- Submit dealership reviews.
+- Explore car makes and models.
 
-## Project Structure
+## Technologies Used
 
-```text
-project-readme-submission/
-├── README.md
-└── server/
-    └── frontend/
-        ├── static/
-        │   ├── About.html
-        │   └── Contact.html
-        └── src/
-            └── components/
-                └── Register/
-                    └── Register.jsx
-```
+- Frontend: React.js
+- Backend: Django
+- Programming Languages: JavaScript and Python
+- Database: SQLite
+- Version Control: Git and GitHub
 
-## Registration Form
-The registration component includes:
-- Username
-- First Name
-- Last Name
-- Email
-- Password
+## Project Purpose
 
-## Note
-This repository contains the submitted frontend files. Backend integration and complete application functionality must be verified separately.
+The purpose of this project is to develop a web application that connects customers with car dealerships and allows them to share their experiences through reviews.
+
+## Developer
+
+Full Stack Software Developer Capstone Project
+
