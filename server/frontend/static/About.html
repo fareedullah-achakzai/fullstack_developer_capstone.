@@ -4,131 +4,95 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About Us - Car Dealership</title>
-
-    <!-- CSS stylesheet links -->
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
+    <title>About Us - Dealership Review Application</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
     <style>
         body {
+            background-color: #f4f6f9;
             font-family: Arial, sans-serif;
-            background: #f5f6fa;
-            color: #333;
         }
-        .hero {
-            background: #17365d;
-            color: white;
-            padding: 45px 20px;
-            text-align: center;
+        .navbar {
+            background-color: #17365d;
+        }
+        .navbar a {
+            color: white !important;
         }
         .team-card {
             background: white;
             border-radius: 10px;
-            padding: 22px;
-            height: 100%;
-            box-shadow: 0 3px 12px rgba(0,0,0,.10);
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
             text-align: center;
+            height: 100%;
         }
         .team-card img {
-            width: 130px;
-            height: 130px;
+            width: 140px;
+            height: 140px;
             border-radius: 50%;
             object-fit: cover;
             margin-bottom: 15px;
         }
-        .team-card h4 {
+        h1 {
             color: #17365d;
-        }
-        footer {
-            background: #17365d;
-            color: white;
-            text-align: center;
-            padding: 18px;
-            margin-top: 40px;
         }
     </style>
 </head>
-
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark"
-     style="background:#102943;">
-    <div class="container">
-        <a class="navbar-brand" href="/">Car Dealership</a>
-        <div>
-            <a class="text-white mx-2" href="/">Home</a>
-            <a class="text-white mx-2" href="About.html">About Us</a>
-            <a class="text-white mx-2" href="Contact.html">Contact Us</a>
-        </div>
+<nav class="navbar navbar-expand-lg">
+    <a class="navbar-brand" href="/">Dealership Reviews</a>
+    <div class="navbar-nav">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link active" href="About.html">About Us</a>
+        <a class="nav-link" href="Contact.html">Contact Us</a>
     </div>
 </nav>
 
-<header class="hero">
-    <h1>About Us</h1>
-    <p>Your trusted platform for discovering car dealerships and customer reviews.</p>
-</header>
+<div class="container mt-5">
+    <h1 class="text-center">About Us</h1>
+    <p class="text-center">
+        We are a team of developers who created the Dealership Review Application
+        to help customers explore dealerships and share their experiences.
+    </p>
 
-<main class="container my-5">
-    <section class="mb-5">
-        <h2 class="text-center mb-3">Who We Are</h2>
-        <p class="text-center">
-            Car Dealership is a platform designed to help customers explore
-            dealerships, discover vehicle information, and read reviews from
-            other customers. Our goal is to make the process of finding a
-            reliable dealership simple and convenient.
-        </p>
-    </section>
+    <h2 class="text-center mt-5 mb-4">Meet Our Team</h2>
 
-    <section>
-        <h2 class="text-center mb-4">Meet Our Team</h2>
-
-        <div class="row g-4">
-
-            <div class="col-md-4">
-                <div class="team-card">
-                    <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300"
-                         alt="Team member">
-                    <h4>Alex Johnson</h4>
-                    <h6>Project Manager</h6>
-                    <p>Coordinates project activities and ensures the platform meets customer needs.</p>
-                    <p><i class="fa fa-envelope"></i> alex.johnson@example.com</p>
-                </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="team-card">
+                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300" alt="Project Manager">
+                <h4>Ahmed Khan</h4>
+                <h6>Project Manager</h6>
+                <p>Coordinates the project and manages the development team.</p>
+                <p>Email: ahmed.khan@example.com</p>
             </div>
-
-            <div class="col-md-4">
-                <div class="team-card">
-                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300"
-                         alt="Team member">
-                    <h4>Sarah Williams</h4>
-                    <h6>Frontend Developer</h6>
-                    <p>Works on the website design and creates a user-friendly experience.</p>
-                    <p><i class="fa fa-envelope"></i> sarah.williams@example.com</p>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="team-card">
-                    <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=300"
-                         alt="Team member">
-                    <h4>Michael Brown</h4>
-                    <h6>Backend Developer</h6>
-                    <p>Develops application features and manages backend services and data.</p>
-                    <p><i class="fa fa-envelope"></i> michael.brown@example.com</p>
-                </div>
-            </div>
-
         </div>
-    </section>
-</main>
 
-<footer>
-    <p class="mb-0">Car Dealership Platform | About Us</p>
-</footer>
+        <div class="col-md-4">
+            <div class="team-card">
+                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300" alt="Frontend Developer">
+                <h4>Sarah Ali</h4>
+                <h6>Frontend Developer</h6>
+                <p>Designs user-friendly pages and improves the website experience.</p>
+                <p>Email: sarah.ali@example.com</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="team-card">
+                <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=300" alt="Backend Developer">
+                <h4>Usman Malik</h4>
+                <h6>Backend Developer</h6>
+                <p>Develops application features and manages database operations.</p>
+                <p>Email: usman.malik@example.com</p>
+            </div>
+        </div>
+    </div>
+</div>
 
 </body>
 </html>
+
 
 
