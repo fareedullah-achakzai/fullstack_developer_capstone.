@@ -1,6 +1,5 @@
 
 name: Python and JavaScript Lint
-
 on:
   push:
     branches: [main]
