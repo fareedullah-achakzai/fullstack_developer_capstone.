@@ -1,54 +1,130 @@
 
 import json
+
 from django.http import JsonResponse, HttpResponse
 from django.utils.html import format_html, format_html_join
 from django.contrib.auth import authenticate, login, logout
 from django.views.decorators.csrf import csrf_exempt
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, redirect
 from .models import Dealer, CarMake, Review
 
 
-@csrf_exempt
 def login_user(request):
+    if request.method == "GET":
+        page = """
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Login</title>
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    background: #f2f4f7;
+                    padding: 30px;
+                }
+                main {
+                    background: white;
+                    max-width: 400px;
+                    margin: 50px auto;
+                    padding: 30px;
+                    border-radius: 10px;
+                }
+                input {
+                    width: 100%;
+                    padding: 12px;
+                    margin: 10px 0 20px;
+                    box-sizing: border-box;
+                }
+                button {
+                    background: #183153;
+                    color: white;
+                    padding: 12px 25px;
+                    border: none;
+                    cursor: pointer;
+                }
+            </style>
+        </head>
+        <body>
+            <main>
+                <h1>Dealership Login</h1>
+                <form method="POST">
+                    <input type="hidden" name="csrfmiddlewaretoken"
+                    value="<!--CSRF-->">
+
+                    <label>Username</label>
+                    <input type="text" name="username"
+                    placeholder="Enter username" required>
+
+                    <label>Password</label>
+                    <input type="password" name="password"
+                    placeholder="Enter password" required>
+
+                    <button type="submit">Login</button>
+                </form>
+                <p><a href="/">Back to Home</a></p>
+            </main>
+        </body>
+        </html>
+        """
+
+        from django.middleware.csrf import get_token
+        page = page.replace("<!--CSRF-->", get_token(request))
+        return HttpResponse(page)
+
     if request.method == "POST":
-        try:
-            data = json.loads(request.body)
-            username = data.get("userName")
-            password = data.get("password")
+        username = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "")
 
-            user = authenticate(request, username=username, password=password)
+        # Also support the original JSON login API.
+        if request.content_type == "application/json":
+            try:
+                data = json.loads(request.body)
+                username = data.get("userName", "")
+                password = data.get("password", "")
+            except (json.JSONDecodeError, TypeError):
+                return JsonResponse({"error": "Invalid JSON"}, status=400)
 
-            if user is not None:
-                login(request, user)
+        user = authenticate(
+            request,
+            username=username,
+            password=password
+        )
+
+        if user is not None:
+            login(request, user)
+
+            if request.content_type == "application/json":
                 return JsonResponse({
                     "userName": user.username,
                     "status": "Authenticated"
                 })
 
+            return redirect("/")
+
+        if request.content_type == "application/json":
             return JsonResponse({
                 "userName": "",
                 "status": "Invalid credentials"
             }, status=401)
 
-        except (json.JSONDecodeError, TypeError):
-            return JsonResponse({"error": "Invalid JSON"}, status=400)
+        return HttpResponse(
+            "<h2>Invalid username or password.</h2>"
+            '<p><a href="/djangoapp/login">Try again</a></p>'
+        )
 
-    return JsonResponse({"error": "POST method required"}, status=405)
+    return JsonResponse({"error": "Method not allowed"}, status=405)
 
 
 def logout_user(request):
-    if request.method == "GET":
-        logout(request)
-        return JsonResponse({"userName": ""})
-
-    return JsonResponse({"error": "GET method required"}, status=405)
+    logout(request)
+    return redirect("/")
 
 
 def get_dealer_reviews(request, dealer_id):
     dealer = get_object_or_404(Dealer, id=dealer_id)
     reviews = dealer.reviews.all()
-    data = []
 
+    data = []
     for review in reviews:
         data.append({
             "id": review.id,
@@ -184,6 +260,7 @@ def analyze_review(request):
         status=405
     )
 
+
 def home(request):
     dealers = Dealer.objects.all()
 
@@ -192,25 +269,32 @@ def home(request):
         """
         <li>
             <strong>{}</strong> — {}, {}
-            <a href="/djangoapp/fetchReviews/dealer/{}">
-                Review Dealer
-            </a>
+            <a href="/djangoapp/dealer/details/{}">View Details</a>
+            |
+            <a href="/djangoapp/fetchReviews/dealer/{}">Review Dealer API</a>
         </li>
         """,
-        ((d.name, d.city, d.state, d.id) for d in dealers)
+        ((d.name, d.city, d.state, d.id, d.id) for d in dealers)
     )
 
-    username = (
-        request.user.username
-        if request.user.is_authenticated
-        else "Not logged in"
-    )
+    if request.user.is_authenticated:
+        username = request.user.username
+        account_links = format_html(
+            '<p>Welcome, <strong>{}</strong></p>'
+            '<p><a href="/djangoapp/logout">Logout</a></p>',
+            username
+        )
+    else:
+        account_links = format_html(
+            '<p>Welcome, <strong>Guest</strong></p>'
+            '<p><a href="/djangoapp/login">Login</a></p>'
+        )
 
     page = """
     <!DOCTYPE html>
     <html>
     <head>
-        <title>Dealership Home</title>
+        <title>Dealership Reviews</title>
         <style>
             body {
                 font-family: Arial, sans-serif;
@@ -236,7 +320,7 @@ def home(request):
                 border-bottom: 1px solid #ddd;
             }
             a {
-                margin-left: 15px;
+                margin-left: 8px;
                 color: #0759a5;
             }
         </style>
@@ -244,30 +328,30 @@ def home(request):
     <body>
         <header>
             <h1>Dealership Reviews</h1>
-            <p>Welcome, <strong><!--USERNAME--></strong></p>
+            <div><!--ACCOUNT--></div>
         </header>
         <main>
             <h2>Available Dealers</h2>
             <ul><!--DEALERS--></ul>
+            <p><a href="/djangoapp/post-review">Post a Review</a></p>
+            <p><a href="/admin/">Admin Panel</a></p>
         </main>
     </body>
     </html>
     """
 
+    page = page.replace("<!--ACCOUNT-->", str(account_links))
     page = page.replace("<!--DEALERS-->", str(dealer_items))
-    page = page.replace(
-        "<!--USERNAME-->",
-        str(format_html("{}", username))
-    )
 
     return HttpResponse(page)
+
 
 def dealers_by_state_page(request, state):
     dealers = Dealer.objects.filter(state__iexact=state)
 
     dealer_items = format_html_join(
         "",
-        "<li><strong>{}</strong> — {}, {} "
+        "<li><strong>{}</strong> — {}, "
         "<a href='/djangoapp/fetchReviews/dealer/{}'>Review Dealer</a></li>",
         ((d.name, d.city, d.state, d.id) for d in dealers)
     )
@@ -277,40 +361,12 @@ def dealers_by_state_page(request, state):
     <html>
     <head>
         <title>Dealers by State</title>
-        <style>
-            body {
-                font-family: Arial, sans-serif;
-                background: #f2f4f7;
-                padding: 30px;
-            }
-            header {
-                background: #183153;
-                color: white;
-                padding: 25px;
-                text-align: center;
-            }
-            main {
-                background: white;
-                max-width: 800px;
-                margin: 30px auto;
-                padding: 25px;
-                border-radius: 10px;
-            }
-            li {
-                padding: 15px;
-                border-bottom: 1px solid #ddd;
-            }
-        </style>
     </head>
     <body>
-        <header>
-            <h1>Dealership Reviews</h1>
-            <p>Dealers filtered by state</p>
-        </header>
-        <main>
-            <h2>Dealers in <!--STATE--></h2>
-            <ul><!--DEALERS--></ul>
-        </main>
+        <h1>Dealership Reviews</h1>
+        <h2>Dealers in <!--STATE--></h2>
+        <ul><!--DEALERS--></ul>
+        <p><a href="/">Home</a></p>
     </body>
     </html>
     """
@@ -319,6 +375,8 @@ def dealers_by_state_page(request, state):
     page = page.replace("<!--DEALERS-->", str(dealer_items))
 
     return HttpResponse(page)
+
+
 def dealer_details_page(request, dealer_id):
     dealer = get_object_or_404(Dealer, id=dealer_id)
     reviews = dealer.reviews.all()
@@ -334,42 +392,15 @@ def dealer_details_page(request, dealer_id):
     <html>
     <head>
         <title>Dealer Details</title>
-        <style>
-            body {
-                font-family: Arial, sans-serif;
-                background: #f2f4f7;
-                padding: 30px;
-            }
-            header {
-                background: #183153;
-                color: white;
-                padding: 25px;
-                text-align: center;
-            }
-            main {
-                background: white;
-                max-width: 800px;
-                margin: 30px auto;
-                padding: 25px;
-                border-radius: 10px;
-            }
-            li {
-                padding: 15px;
-                border-bottom: 1px solid #ddd;
-            }
-        </style>
     </head>
     <body>
-        <header>
-            <h1>Dealership Reviews</h1>
-        </header>
-        <main>
-            <h2><!--NAME--></h2>
-            <p>City: <!--CITY--></p>
-            <p>State: <!--STATE--></p>
-            <h3>Customer Reviews</h3>
-            <ul><!--REVIEWS--></ul>
-        </main>
+        <h1>Dealership Reviews</h1>
+        <h2><!--NAME--></h2>
+        <p>City: <!--CITY--></p>
+        <p>State: <!--STATE--></p>
+        <h3>Customer Reviews</h3>
+        <ul><!--REVIEWS--></ul>
+        <p><a href="/">Home</a></p>
     </body>
     </html>
     """
@@ -380,6 +411,7 @@ def dealer_details_page(request, dealer_id):
     page = page.replace("<!--REVIEWS-->", str(review_items))
 
     return HttpResponse(page)
+
 
 @csrf_exempt
 def post_review_page(request):
@@ -393,7 +425,7 @@ def post_review_page(request):
         purchase_date = request.POST.get("purchase_date") or None
 
         if name and review_text:
-            Review.objects.create(
+            review = Review.objects.create(
                 dealer=dealer,
                 name=name,
                 review=review_text,
@@ -401,13 +433,14 @@ def post_review_page(request):
                 purchase_date=purchase_date
             )
 
-            return HttpResponse(f"""
-                <h1>Review Submitted Successfully!</h1>
-                <h2>{dealer.name}</h2>
-                <p><strong>Name:</strong> {name}</p>
-                <p><strong>Review:</strong> {review_text}</p>
-                <p><a href="/djangoapp/post-review">Post Another Review</a></p>
-            """)
+            return HttpResponse(
+                "<h1>Review Submitted Successfully!</h1>"
+                f"<h2>{format_html('{}', dealer.name)}</h2>"
+                f"<p><strong>Name:</strong> {format_html('{}', name)}</p>"
+                f"<p><strong>Review:</strong> {format_html('{}', review_text)}</p>"
+                '<p><a href="/djangoapp/post-review">Post Another Review</a></p>'
+                '<p><a href="/">Home</a></p>'
+            )
 
         return HttpResponse("Please enter your name and review.")
 
@@ -427,12 +460,6 @@ def post_review_page(request):
                 font-family: Arial, sans-serif;
                 background: #f2f4f7;
                 padding: 30px;
-            }
-            header {
-                background: #183153;
-                color: white;
-                padding: 25px;
-                text-align: center;
             }
             main {
                 background: white;
@@ -457,21 +484,17 @@ def post_review_page(request):
         </style>
     </head>
     <body>
-        <header>
-            <h1>Dealership Reviews</h1>
-            <p>Post Your Review</p>
-        </header>
         <main>
-            <h2>Submit a Dealership Review</h2>
+            <h1>Submit a Dealership Review</h1>
             <form method="POST">
                 <label>Select Dealer</label>
                 <select name="dealer" required><!--DEALERS--></select>
 
                 <label>Your Name</label>
-                <input type="text" name="name" placeholder="Enter your name" required>
+                <input type="text" name="name" required>
 
                 <label>Your Review</label>
-                <textarea name="review" rows="5" placeholder="Write your review" required></textarea>
+                <textarea name="review" rows="5" required></textarea>
 
                 <label>
                     <input type="checkbox" name="purchase" style="width:auto">
@@ -483,6 +506,7 @@ def post_review_page(request):
 
                 <button type="submit">Submit Review</button>
             </form>
+            <p><a href="/">Home</a></p>
         </main>
     </body>
     </html>
