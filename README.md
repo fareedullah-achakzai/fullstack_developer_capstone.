@@ -1,12 +1,15 @@
 Repository Name: fullstack_developer_capstone.
-Project Name: Full Stack Dealership Application
-# Full Stack Dealership Application
+
+Project Name: fullstack_developer_capstone
+
+# fullstack_developer_capstone
 
 ## Project Overview
 
 This project is a full-stack dealership application developed as part of the IBM Full Stack Software Developer Capstone Project.
 
 The application allows users to:
+
 - View available car dealerships.
 - Search dealerships by state.
 - View dealership details.
@@ -30,4 +33,5 @@ The purpose of this project is to develop a web application that connects custom
 ## Developer
 
 Full Stack Software Developer Capstone Project
+
 
