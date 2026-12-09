@@ -1,5 +1,4 @@
-
-name: Dealership Project CI
+name: Python and JavaScript Lint
 
 on:
   push:
@@ -9,42 +8,51 @@ on:
   workflow_dispatch:
 
 jobs:
-  validate:
+  lint-python:
+    name: Lint Python Files
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check project files
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
         run: |
-          test -f README.md
-          test -f server/frontend/static/About.html
-          test -f server/frontend/static/Contact.html
-          test -f server/frontend/src/components/Register/Register.jsx
-          echo "Required project files found."
+          python -m pip install --upgrade pip
+          python -m pip install -r server/requirements.txt flake8
 
-      - name: Validate HTML pages
+      - name: Run Linter
         run: |
-          python3 - <<'PY'
-          from html.parser import HTMLParser
-          from pathlib import Path
+          flake8 server/djangoapp server/dealership \
+            --select=E9,F63,F7,F82 \
+            --exclude=migrations,__pycache__
 
-          class Validator(HTMLParser):
-              pass
+  lint-javascript:
+    name: Lint JavaScript Files
+    runs-on: ubuntu-latest
 
-          for filename in [
-              "server/frontend/static/About.html",
-              "server/frontend/static/Contact.html"
-          ]:
-              parser = Validator()
-              parser.feed(Path(filename).read_text(encoding="utf-8"))
-              parser.close()
-              print(f"{filename}: HTML parsed successfully")
-          PY
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Check registration form
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install --global eslint@8.57.1
+
+      - name: Run Linter
         run: |
-          grep -qi "Username" server/frontend/src/components/Register/Register.jsx
-          grep -qi "Password" server/frontend/src/components/Register/Register.jsx
-          echo "Registration form checks passed."
+          eslint --no-eslintrc \
+            --env browser,es2021 \
+            --parser-options '{"ecmaVersion":2022,"sourceType":"module","ecmaFeatures":{"jsx":true}}' \
+            --rule 'no-unreachable:error' \
+            --rule 'no-constant-condition:error' \
+            server/frontend/src/components/Register/Register.jsx
