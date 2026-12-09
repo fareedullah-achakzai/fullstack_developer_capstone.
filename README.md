@@ -1,4 +1,5 @@
-
+Repository Name: fullstack_developer_capstone.
+Project Name: Full Stack Dealership Application
 # Full Stack Dealership Application
 
 ## Project Overview
